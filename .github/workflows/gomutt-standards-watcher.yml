@@ -34,6 +34,8 @@ jobs:
   watch-standards:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    env:
+      HAS_SMTP: ${{ secrets.SMTP_SERVER != '' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -92,16 +94,16 @@ jobs:
             3. Click **Merge pull request** to automatically SHA-256 sign and publish the new Standards Pack to all GoMutt workstations.
 
       - name: Email Company Approver(s) Dynamically (vars.APPROVAL_EMAIL)
-        if: steps.check_sources.outputs.changed == 'true' && (inputs.override_approval_email != '' || vars.APPROVAL_EMAIL != '') && secrets.SMTP_SERVER != ''
+        if: steps.check_sources.outputs.changed == 'true' && (github.event.inputs.override_approval_email != '' || vars.APPROVAL_EMAIL != '') && env.HAS_SMTP == 'true'
         uses: dawidd6/action-send-mail@v3
         with:
           server_address: ${{ secrets.SMTP_SERVER }}
-          server_port: ${{ secrets.SMTP_PORT || 587 }}
+          server_port: ${{ secrets.SMTP_PORT || '587' }}
           secure: false
           username: ${{ secrets.SMTP_USERNAME }}
           password: ${{ secrets.SMTP_PASSWORD }}
           from: ${{ secrets.SMTP_USERNAME }}
-          to: ${{ inputs.override_approval_email || vars.APPROVAL_EMAIL }}
+          to: ${{ github.event.inputs.override_approval_email || vars.APPROVAL_EMAIL }}
           subject: '[ACTION REQUIRED] Approve GoMutt GASB/OMB/IRS Update (${{ steps.check_sources.outputs.today }})'
           body: |
             Hello,
@@ -117,6 +119,8 @@ jobs:
   publish-pack:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    env:
+      HAS_SMTP: ${{ secrets.SMTP_SERVER != '' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -166,11 +170,11 @@ jobs:
           git push
 
       - name: Send Publish Confirmation to Dynamic Approval Email
-        if: vars.APPROVAL_EMAIL != '' && secrets.SMTP_SERVER != ''
+        if: vars.APPROVAL_EMAIL != '' && env.HAS_SMTP == 'true'
         uses: dawidd6/action-send-mail@v3
         with:
           server_address: ${{ secrets.SMTP_SERVER }}
-          server_port: ${{ secrets.SMTP_PORT || 587 }}
+          server_port: ${{ secrets.SMTP_PORT || '587' }}
           secure: false
           username: ${{ secrets.SMTP_USERNAME }}
           password: ${{ secrets.SMTP_PASSWORD }}
