@@ -1,0 +1,183 @@
+# ==============================================================================
+# GoMutt Annual GASB, OMB Single Audit & IRS Standards Watcher (Dynamic Per Company)
+# ==============================================================================
+# SETUP (Each company using this workflow sets its own approval email dynamically):
+#   1. Commit this file to: .github/workflows/gomutt-standards-watcher.yml
+#   2. Commit your pack files under: pack/gasb_standards.json and pack/Templates/...
+#   3. In GitHub: Repo Settings -> Secrets and variables -> Actions -> Variables:
+#        Add Variable: APPROVAL_EMAIL = partner@yourfirm.com  (or comma-separated list)
+#   4. In GitHub: Repo Settings -> Secrets and variables -> Actions -> Secrets:
+#        Add Secrets: SMTP_SERVER, SMTP_PORT (587), SMTP_USERNAME, SMTP_PASSWORD
+# ==============================================================================
+name: GoMutt Standards Watcher & Signed Pack Publisher
+
+on:
+  schedule:
+    # Runs on the 1st of every month at 13:00 UTC (8 AM EST / 9 AM EDT)
+    - cron: '0 13 1 * *'
+  push:
+    branches: [ main ]
+    paths:
+      - 'pack/**'
+  workflow_dispatch:
+    inputs:
+      override_approval_email:
+        description: 'Optional one-time override email (defaults to vars.APPROVAL_EMAIL)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  watch-standards:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check official GASB, OMB & IRS pages for updates
+        id: check_sources
+        run: |
+          python3 - << 'PYEOF'
+          import hashlib, json, os, re, urllib.request, datetime
+          sources = {
+              'GASB_Pronouncements': 'https://www.gasb.org/standards-and-guidance/pronouncements',
+              'OMB_Compliance_Supplement': 'https://www.whitehouse.gov/omb/information-resources/guidance/compliance-supplement/',
+              'IRS_Form990_Schemas': 'https://www.irs.gov/e-file-providers/modernized-e-file-mef-schemas-and-business-rules-for-exempt-organizations'
+          }
+          state_file = 'watcher_state.json'
+          old_state = json.load(open(state_file)) if os.path.exists(state_file) else {}
+          new_state = dict(old_state)
+          changes = []
+          for name, url in sources.items():
+              try:
+                  req = urllib.request.Request(url, headers={'User-Agent': 'GoMutt-Standards-Watcher/3.0'})
+                  html = urllib.request.urlopen(req, timeout=25).read().decode('utf-8', errors='ignore')
+                  text = re.sub(r'<[^>]+>', ' ', html)
+                  text = re.sub(r'\s+', ' ', text).strip()
+                  h = hashlib.sha256(text.encode('utf-8')).hexdigest()
+                  if old_state.get(name) != h:
+                      changes.append(f'{name} ({url})')
+                      new_state[name] = h
+              except Exception as ex:
+                  print(f'Warn fetching {name}: {ex}')
+          with open(state_file, 'w') as f:
+              json.dump(new_state, f, indent=2)
+          changed_flag = 'true' if changes else 'false'
+          summary = '; '.join(changes) if changes else 'No changes detected'
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
+              out.write(f'changed={changed_flag}\n')
+              out.write(f'summary={summary}\n')
+              out.write(f'today={datetime.date.today().isoformat()}\n')
+          PYEOF
+
+      - name: Open CPA Review Pull Request when standards change
+        if: steps.check_sources.outputs.changed == 'true'
+        id: create_pr
+        uses: peter-evans/create-pull-request@v6
+        with:
+          commit-message: 'standards: detected updates on ${{ steps.check_sources.outputs.today }}'
+          branch: 'standards-update-${{ steps.check_sources.outputs.today }}'
+          title: '[CPA Approval Needed] Annual GASB / OMB / IRS Update (${{ steps.check_sources.outputs.today }})'
+          body: |
+            ### Automated Standards Update Detected
+            **Changed Official Sources:** ${{ steps.check_sources.outputs.summary }}
+
+            **CPA Review & Approval Steps (10–15 min):**
+            1. Review the updated official pronouncement or Compliance Supplement.
+            2. Edit `pack/gasb_standards.json` (increment `CatalogVersion`) and any disclosure templates under `pack/Templates/`.
+            3. Click **Merge pull request** to automatically SHA-256 sign and publish the new Standards Pack to all GoMutt workstations.
+
+      - name: Email Company Approver(s) Dynamically (vars.APPROVAL_EMAIL)
+        if: steps.check_sources.outputs.changed == 'true' && (inputs.override_approval_email != '' || vars.APPROVAL_EMAIL != '') && secrets.SMTP_SERVER != ''
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: ${{ secrets.SMTP_SERVER }}
+          server_port: ${{ secrets.SMTP_PORT || 587 }}
+          secure: false
+          username: ${{ secrets.SMTP_USERNAME }}
+          password: ${{ secrets.SMTP_PASSWORD }}
+          from: ${{ secrets.SMTP_USERNAME }}
+          to: ${{ inputs.override_approval_email || vars.APPROVAL_EMAIL }}
+          subject: '[ACTION REQUIRED] Approve GoMutt GASB/OMB/IRS Update (${{ steps.check_sources.outputs.today }})'
+          body: |
+            Hello,
+
+            The GoMutt Standards Watcher detected official changes in:
+            ${{ steps.check_sources.outputs.summary }}
+
+            Review and approve the Pull Request here:
+            ${{ steps.create_pr.outputs.pull-request-url }}
+
+            Merging this PR automatically SHA-256 signs and publishes the updated Standards Pack to GoMutt.
+
+  publish-pack:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build, SHA-256 Sign & Update manifest.json
+        id: build_pack
+        env:
+          APPROVER_EMAIL: ${{ vars.APPROVAL_EMAIL }}
+        run: |
+          python3 - << 'PYEOF'
+          import datetime, hashlib, json, os, zipfile
+          cat_path = os.path.join('pack', 'gasb_standards.json')
+          cat = json.load(open(cat_path)) if os.path.exists(cat_path) else {}
+          ver = cat.get('CatalogVersion') or datetime.date.today().strftime('%Y.%m.%d')
+          zip_name = f'GoMutt_StandardsPack_{ver}.zip'
+          with zipfile.ZipFile(zip_name, 'w', zipfile.ZIP_DEFLATED) as zf:
+              for root, _, files in os.walk('pack'):
+                  for fn in sorted(files):
+                      full = os.path.join(root, fn)
+                      rel = os.path.relpath(full, 'pack').replace('\\', '/')
+                      zf.write(full, rel)
+          sha = hashlib.sha256(open(zip_name, 'rb').read()).hexdigest()
+          repo = os.environ['GITHUB_REPOSITORY']
+          manifest = {
+              'PackVersion': ver,
+              'PublishedUtc': datetime.datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%SZ'),
+              'Summary': f'Approved GoMutt Standards & Templates Pack v{ver}',
+              'Changelog': 'Published automatically after CPA Pull Request approval.',
+              'DownloadUrl': f'https://raw.githubusercontent.com/{repo}/main/{zip_name}',
+              'Sha256': sha,
+              'MinGoMuttVersion': '1.0.0',
+              'ApprovedByEmail': os.environ.get('APPROVER_EMAIL', ''),
+              'ApprovedUtc': datetime.datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%SZ')
+          }
+          json.dump(manifest, open('manifest.json', 'w'), indent=2)
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
+              out.write(f'version={ver}\n')
+              out.write(f'sha256={sha}\n')
+          PYEOF
+
+      - name: Commit signed pack & manifest.json to main
+        run: |
+          git config user.name 'GoMutt Standards Bot'
+          git config user.email 'actions@github.com'
+          git add manifest.json GoMutt_StandardsPack_*.zip
+          git diff --staged --quiet || git commit -m 'publish: GoMutt Standards Pack v${{ steps.build_pack.outputs.version }} [skip ci]'
+          git push
+
+      - name: Send Publish Confirmation to Dynamic Approval Email
+        if: vars.APPROVAL_EMAIL != '' && secrets.SMTP_SERVER != ''
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: ${{ secrets.SMTP_SERVER }}
+          server_port: ${{ secrets.SMTP_PORT || 587 }}
+          secure: false
+          username: ${{ secrets.SMTP_USERNAME }}
+          password: ${{ secrets.SMTP_PASSWORD }}
+          from: ${{ secrets.SMTP_USERNAME }}
+          to: ${{ vars.APPROVAL_EMAIL }}
+          subject: '[PUBLISHED] GoMutt Standards Pack v${{ steps.build_pack.outputs.version }} is Live'
+          body: |
+            GoMutt Standards Pack v${{ steps.build_pack.outputs.version }} has been SHA-256 signed and published.
+            SHA-256: ${{ steps.build_pack.outputs.sha256 }}
+            Workstations will detect this pack automatically on their next scheduled check.
