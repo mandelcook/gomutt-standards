@@ -1,0 +1,126 @@
+{
+  "CatalogVersion": "2026.1",
+  "LastUpdatedUtc": "2026-12-09T00:00:00Z",
+  "Standards": [
+    {
+      "Code": "GASB-87",
+      "Framework": "GASB",
+      "Title": "Leases",
+      "EffectiveForFyBeginningAfter": "2021-06-15",
+      "IsWatchlist": false,
+      "Summary": "Requires recognition of right-to-use lease assets and lease liabilities for non-short-term contracts.",
+      "AuditImpactModules": "LEASE-1, G34-HUB, RPT-1, PBC-TRACK",
+      "TemplateFile": "Templates\\Notes\\GASB_103_104_105_Note_Templates.txt"
+    },
+    {
+      "Code": "GASB-96",
+      "Framework": "GASB",
+      "Title": "Subscription-Based Information Technology Arrangements (SBITAs)",
+      "EffectiveForFyBeginningAfter": "2022-06-15",
+      "IsWatchlist": false,
+      "Summary": "Requires recognition of right-to-use subscription assets and corresponding subscription liabilities.",
+      "AuditImpactModules": "LEASE-1, G34-HUB, RPT-1, PBC-TRACK",
+      "TemplateFile": "Templates\\Notes\\GASB_103_104_105_Note_Templates.txt"
+    },
+    {
+      "Code": "GASB-101",
+      "Framework": "GASB",
+      "Title": "Compensated Absences",
+      "EffectiveForFyBeginningAfter": "2023-12-15",
+      "IsWatchlist": false,
+      "Summary": "Recognizes unused leave more-likely-than-not (MLTN) to be used or settled, including salary-related FICA/Medicare fringes.",
+      "AuditImpactModules": "PAY-1, G34-HUB, RISK-1, RPT-1, PBC-TRACK",
+      "TemplateFile": "Templates\\Notes\\GASB_103_104_105_Note_Templates.txt"
+    },
+    {
+      "Code": "GASB-102",
+      "Framework": "GASB",
+      "Title": "Certain Risk Disclosures",
+      "EffectiveForFyBeginningAfter": "2024-06-15",
+      "IsWatchlist": false,
+      "Summary": "Requires footnote disclosures for concentrations and constraints creating substantial risk of severe financial impact within 12 months.",
+      "AuditImpactModules": "RISK-1, MPA-1, RPT-1",
+      "TemplateFile": "Templates\\Notes\\GASB_103_104_105_Note_Templates.txt"
+    },
+    {
+      "Code": "GASB-103",
+      "Framework": "GASB",
+      "Title": "Financial Reporting Model Improvements",
+      "EffectiveForFyBeginningAfter": "2025-06-15",
+      "IsWatchlist": false,
+      "Summary": "Updates MD&A structure, replaces extraordinary/special items with Unusual or Infrequent Items, refines proprietary operating/nonoperating subsidies, and requires budgetary comparisons strictly in RSI.",
+      "AuditImpactModules": "G103-1, G34-HUB, BUDGET-1, RPT-1, MPA-1",
+      "TemplateFile": "Templates\\Notes\\GASB_103_104_105_Note_Templates.txt"
+    },
+    {
+      "Code": "GASB-104",
+      "Framework": "GASB",
+      "Title": "Disclosure of Certain Capital Assets",
+      "EffectiveForFyBeginningAfter": "2025-06-15",
+      "IsWatchlist": false,
+      "Summary": "Requires separate capital-asset footnote disclosure by major class for lease assets, SBITA assets, other intangible assets, and capital assets held for sale.",
+      "AuditImpactModules": "FA-1, LEASE-1, G103-1, NOTE-1, RPT-1",
+      "TemplateFile": "Templates\\Notes\\GASB_103_104_105_Note_Templates.txt"
+    },
+    {
+      "Code": "GASB-IG-2026-1",
+      "Framework": "GASB",
+      "Title": "Implementation Guide No. 2026-1 (Financial Reporting Model \u2014 Subsidies)",
+      "EffectiveForFyBeginningAfter": "2025-06-15",
+      "IsWatchlist": false,
+      "Summary": "Clarifies proprietary fund subsidy classification and noncapital financing presentation under GASB 103.",
+      "AuditImpactModules": "G103-1, RPT-1",
+      "TemplateFile": "Templates\\Notes\\GASB_103_104_105_Note_Templates.txt"
+    },
+    {
+      "Code": "GASB-105",
+      "Framework": "GASB",
+      "Title": "Subsequent Events",
+      "EffectiveForFyBeginningAfter": "2026-06-15",
+      "IsWatchlist": false,
+      "Summary": "Clarifies recognized vs. nonrecognized subsequent events through report availability date and mandates disclosing the evaluation date.",
+      "AuditImpactModules": "SUB-1, MIN-1, RPT-1, FINAL-1",
+      "TemplateFile": "Templates\\Notes\\GASB_103_104_105_Note_Templates.txt"
+    },
+    {
+      "Code": "OMB-UG-2026",
+      "Framework": "OMB",
+      "Title": "Uniform Guidance 2 CFR Part 200 ($1,000,000 Single Audit & 2026 Supplement)",
+      "EffectiveForFyBeginningAfter": "2024-09-30",
+      "IsWatchlist": false,
+      "Summary": "Raises Single Audit and Type A thresholds to $1,000,000 (up to $34M), updates equipment threshold to $10,000, and applies 2026 Compliance Supplement A\u2013N Matrix.",
+      "AuditImpactModules": "UG-1, FIND-1, RISK-1, PBC-TRACK",
+      "TemplateFile": ""
+    },
+    {
+      "Code": "IRS-990-2026",
+      "Framework": "IRS",
+      "Title": "TY 2026 IRS Form 990 / 990-T & Tax Depreciation Limits",
+      "EffectiveForFyBeginningAfter": "2025-12-31",
+      "IsWatchlist": false,
+      "Summary": "Applies current-year IRS Form 990 Part VIII\u2013XI mappings, Schedule B thresholds, UBIT triggers, and GoMutt_TaxLimits.json depreciation limits.",
+      "AuditImpactModules": "Form990Suite, TAX-1, FA-1",
+      "TemplateFile": ""
+    },
+    {
+      "Code": "GASB-WATCH-INFRA",
+      "Framework": "GASB",
+      "Title": "Watchlist: Infrastructure Assets (Final Statement Anticipated 2027)",
+      "EffectiveForFyBeginningAfter": "",
+      "IsWatchlist": true,
+      "Summary": "GASB project evaluating historical cost vs. modified approach maintenance disclosures for municipal infrastructure.",
+      "AuditImpactModules": "FA-1, RISK-1, MPA-1",
+      "TemplateFile": ""
+    },
+    {
+      "Code": "GASB-WATCH-GC",
+      "Framework": "GASB",
+      "Title": "Watchlist: Going Concern Uncertainties & Severe Financial Stress",
+      "EffectiveForFyBeginningAfter": "",
+      "IsWatchlist": true,
+      "Summary": "GASB project clarifying going concern uncertainty vs. severe financial stress disclosures for state and local governments.",
+      "AuditImpactModules": "AP-1, RISK-1, RPT-1",
+      "TemplateFile": ""
+    }
+  ]
+}
