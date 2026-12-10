@@ -1,11 +1,11 @@
 {
-  "PackVersion": "2026.1",
-  "PublishedUtc": "2026-12-09T00:00:00Z",
-  "Summary": "GoMutt 2026 Baseline Standards Pack (GASB 87\u2013105, IG 2026-1, OMB $1M, IRS TY 2026)",
-  "Changelog": "Initial baseline pack. Merge any approved PR updating pack/ to auto-publish the next signed version.",
-  "DownloadUrl": "GoMutt_StandardsPack_2026.1.zip",
-  "Sha256": "",
+  "PackVersion": "2026.2",
+  "PublishedUtc": "2026-12-10T17:26:32Z",
+  "Summary": "Approved GoMutt Standards & Templates Pack v2026.2",
+  "Changelog": "Published automatically after CPA Pull Request approval.",
+  "DownloadUrl": "https://raw.githubusercontent.com/mandelcook/gomutt-standards/main/GoMutt_StandardsPack_2026.2.zip",
+  "Sha256": "dc841e11d6b5c95b64c8d255283f7fab1f97234ce81d71a13d217bfbe6ae1718",
   "MinGoMuttVersion": "1.0.0",
-  "ApprovedByEmail": "",
-  "ApprovedUtc": ""
+  "ApprovedByEmail": "mandel@jmw-cpa.com, mandelcook@hotmail.com, mutt@mandelcook.com",
+  "ApprovedUtc": "2026-12-10T17:26:32Z"
 }
